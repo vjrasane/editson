@@ -1,0 +1,17 @@
+# Development and testing
+scripts/
+src/
+*.test.ts
+*.test.tsx
+*.spec.ts
+*.spec.tsx
+
+# Configuration files
+tsconfig.json
+vitest.config.ts
+
+# Development dependencies
+node_modules/
+
+# Source maps (optional - remove this line if you want to publish source maps)
+*.map
