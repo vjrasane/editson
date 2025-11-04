@@ -27,9 +27,9 @@ describe("navigation", () => {
 
         it('returns next sibling in array', () => {
             const root = [10, 20, 30];
-            const path = ["0"];
+            const path = [0];
             const nextPath = getNextPath(path, root);
-            expect(nextPath).toEqual(["1"]);
+            expect(nextPath).toEqual([1]);
         });
 
         it('returns same path if no next sibling in array', () => {
@@ -69,9 +69,9 @@ describe("navigation", () => {
                 [10, 20],
                 30
             ]
-            const path = ["0", "1"];;
+            const path = [0, 1];;
             const nextPath = getNextPath(path, root);
-            expect(nextPath).toEqual(["1"]);
+            expect(nextPath).toEqual([1]);
         });
 
         it('returns next item in nested array', () => {
@@ -79,9 +79,9 @@ describe("navigation", () => {
                 [10, 20],
                 [30, 40]
             ]
-            const path = ["0", "0"];
+            const path = [0, 0];
             const nextPath = getNextPath(path, root);
-            expect(nextPath).toEqual(["0", "1"]);
+            expect(nextPath).toEqual([0, 1]);
         });
 
         it('returns first child key if current has children', () => {
