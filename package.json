@@ -15,7 +15,7 @@
   "scripts": {
     "build": "tsc",
     "watch": "tsc --watch",
-    "dev": "tsx watch scripts/render-editor.tsx",
+    "dev": "tsx watch scripts/render-display.tsx",
     "test": "vitest run",
     "test:watch": "vitest",
     "prepublishOnly": "npm run build"
