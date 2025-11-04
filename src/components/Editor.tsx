@@ -1,12 +1,17 @@
 import React from "react";
-import { AnyValue } from "../types";
+import { Config } from "../config";
+import { NavigationContext } from "../navigation";
+import { AnyValue, DeepPartial } from "../types";
 import { Display } from "./display/Display";
 
 
-export const Editor: React.FC<{ value: AnyValue }> = ({
-    value
+export const Editor: React.FC<{ value: AnyValue, config?: DeepPartial<Config> }> = ({
+    value, config
 }) => {
+    const [selectedPath, setSelectedPath] = React.useState<string[] | null>(null);
     return (
-        <Display value={value} />
+        <NavigationContext.Provider value={selectedPath}>
+            <Display value={value} config={config} />
+        </NavigationContext.Provider>
     );
 }

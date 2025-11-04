@@ -1,11 +1,15 @@
-import React from "react";
-import { AnyValue } from "../../types";
+import React, { useMemo } from "react";
+import { Config, ConfigContext, getConfig } from "../../config";
+import { AnyValue, DeepPartial } from "../../types";
 import { AnyValueDisplay } from "./AnyValueDisplay";
 
 export const Display: React.FC<{
-    value: AnyValue
-}> = ({ value }) => {
+    value: AnyValue, config?: DeepPartial<Config>
+}> = ({ value, config }) => {
+    const actualConfig = useMemo(() => getConfig(config), []);
     return (
-        <AnyValueDisplay value={value} path={[]} />
+        <ConfigContext.Provider value={actualConfig}>
+            <AnyValueDisplay value={value} path={[]} />
+        </ConfigContext.Provider>
     );
 }
