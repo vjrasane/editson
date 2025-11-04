@@ -74,6 +74,16 @@ describe("navigation", () => {
             expect(nextPath).toEqual(["1"]);
         });
 
+        it('returns next item in nested array', () => {
+            const root = [
+                [10, 20],
+                [30, 40]
+            ]
+            const path = ["0", "0"];
+            const nextPath = getNextPath(path, root);
+            expect(nextPath).toEqual(["0", "1"]);
+        });
+
         it('returns first child key if current has children', () => {
             const root = {
                 a: {
@@ -93,14 +103,14 @@ describe("navigation", () => {
                 4,
                 5
             ]
-            const path = ["0"];
+            const path = [0];
             const nextPath = getNextPath(path, root);
-            expect(nextPath).toEqual(["0", "0"]);
+            expect(nextPath).toEqual([0, 0]);
         });
 
         it('returns deepest array item in nested structures', () => {
             const root = {
-                a: "start",
+                a: 1,
                 b: [
                     [
                         { a1: [10, 20] },
@@ -108,10 +118,49 @@ describe("navigation", () => {
                 ],
                 c: 40
             }
-            const path = ["a"];
+            const path = ["b"];
             const nextPath = getNextPath(path, root);
-            expect(nextPath).toEqual(["b", "0", "0", "a1"]);
+            expect(nextPath).toEqual(["b", 0, 0, "a1"]);
         });
+
+        it('returns next sibling in nested object with array value', () => {
+            const root = [
+                {
+                    a: 1,
+                    b: [{ c: 2 }, 20]
+                },
+                30
+            ]
+            const path = [0, "a"];
+            const nextPath = getNextPath(path, root);
+            expect(nextPath).toEqual([0, "b"]);
+        })
+
+        it('returns deepest array item in a nested object', () => {
+            const root = [
+                {
+                    a: 1,
+                    b: [{ c: 2, d: 3 }, 20]
+                },
+                30
+            ]
+            const path = [0, "b"];
+            const nextPath = getNextPath(path, root);
+            expect(nextPath).toEqual([0, "b", 0, "c"]);
+        })
+
+        it('returns next sibling item in a nested object', () => {
+            const root = [
+                {
+                    a: 1,
+                    b: [{ c: 2, d: 3 }, 20]
+                },
+                30
+            ]
+            const path = [0, "b", 0, "c"];
+            let nextPath = getNextPath(path, root);
+            expect(nextPath).toEqual([0, "b", 0, "d"]);
+        })
     });
 
 });

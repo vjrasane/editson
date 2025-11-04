@@ -1,37 +1,37 @@
 import React from "react";
-import { AnyValue, StructValue } from "./types";
+import { AnyValue, Path, PathSegment, StructValue } from "./types";
 import { isArrayValue, isObjectValue, isStructValue } from "./utils";
 
 export const NavigationContext = React.createContext<string[] | null>(null);
 
-const getAtPath = (path: string[], root: AnyValue): AnyValue => {
+const getAtPath = (path: Path, root: AnyValue): AnyValue => {
     if (!path.length) return root;
     if (!isStructValue(root)) return root;
     const [first, ...rest] = path;
-    if (!first) return root;
+    if (first == null) return root;
     if (isObjectValue(root))
         return getAtPath(rest, root[first]);
     return getAtPath(rest, root[+first]);
 }
 
-const getParentPath = (path: string[]): string[] => {
+const getParentPath = (path: Path): Path => {
     if (!path.length) return [];
     return path.slice(0, -1);
 }
 
-const getInitialChildKey = (root: AnyValue): string | undefined => {
+const getInitialChildKey = (root: AnyValue): PathSegment | undefined => {
     if (isObjectValue(root)) {
         const [first] = Object.keys(root);
         if (!first) return undefined;
         return first;
     }
     if (Array.isArray(root) && root.length > 0) {
-        return String(0)
+        return 0
     }
     return undefined;
 }
 
-const getSiblingPath = (path: string[], root: StructValue, dir: 1 | -1): string[] | undefined => {
+const getSiblingPath = (path: Path, root: StructValue, dir: 1 | -1): Path | undefined => {
     if (!path.length) return undefined;
 
     const parentPath = getParentPath(path);
@@ -42,7 +42,7 @@ const getSiblingPath = (path: string[], root: StructValue, dir: 1 | -1): string[
     if (!currentKey) return undefined;
 
     const siblings = Object.keys(parent);
-    const currentIndex = siblings.indexOf(currentKey);
+    const currentIndex = siblings.indexOf(String(currentKey));
 
     const nextSibling = siblings[currentIndex + dir];
     if (!nextSibling) return undefined;
@@ -51,7 +51,7 @@ const getSiblingPath = (path: string[], root: StructValue, dir: 1 | -1): string[
 }
 
 
-const getMaybeSiblingPath = (path: string[], root: StructValue, dir: 1 | -1): string[] | undefined => {
+const getMaybeSiblingPath = (path: Path, root: StructValue, dir: 1 | -1): Path | undefined => {
     if (!path.length) return undefined;
     const nextSibling = getSiblingPath(path, root, dir);
     if (nextSibling) return nextSibling;
@@ -59,24 +59,25 @@ const getMaybeSiblingPath = (path: string[], root: StructValue, dir: 1 | -1): st
     return getMaybeSiblingPath(getParentPath(path), root, dir);
 }
 
-const getDeepestArrayItemPath = (path: string[], root: StructValue): string[] => {
+const getDeepestArrayItemPath = (path: Path, root: StructValue): Path => {
     const current = getAtPath(path, root);
     const childKey = getInitialChildKey(current);
-    if (!childKey) return path;
+    if (childKey == null) return path;
     const childPath = [...path, childKey];
     if (isObjectValue(current)) return childPath;
     return getDeepestArrayItemPath(childPath, root);
 }
 
-export const getNextPath = (path: string[], root: StructValue): string[] => {
+export const getNextPath = (path: Path, root: StructValue): Path => {
     if (!path.length) return path;
     const current = getAtPath(path, root);
     const childKey = getInitialChildKey(current);
-    if (childKey) return [...path, childKey];
 
-    const nextPath = getMaybeSiblingPath(path, root, 1);
-    if (!nextPath) return path;
+    let nextPath: Path;
+    if (childKey != null) nextPath = [...path, childKey];
+    else nextPath = getMaybeSiblingPath(path, root, 1) ?? path;
 
-    if (!isArrayValue(getAtPath(nextPath, root))) return nextPath;
+    const nextParent = getAtPath(getParentPath(nextPath), root);
+    if (!isArrayValue(nextParent)) return nextPath;
     return getDeepestArrayItemPath(nextPath, root);
 }
