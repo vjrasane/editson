@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getNextPath } from "./navigation";
+import { getNextPath, getPrevPath } from "./navigation";
 
 describe("navigation", () => {
     describe("getNextPath", () => {
@@ -34,9 +34,9 @@ describe("navigation", () => {
 
         it('returns same path if no next sibling in array', () => {
             const root = [10, 20, 30];
-            const path = ["2"];
+            const path = [2];
             const nextPath = getNextPath(path, root);
-            expect(nextPath).toEqual(["2"]);
+            expect(nextPath).toEqual([2]);
         });
 
         it('returns same path for empty path', () => {
@@ -163,4 +163,91 @@ describe("navigation", () => {
         })
     });
 
+    describe("getPrevPath", () => {
+        it('returns previous sibling in object', () => {
+            const root = {
+                a: 1,
+                b: 2,
+                c: 3
+            }
+            const path = ["c"];
+            const previousPath = getPrevPath(path, root);
+            expect(previousPath).toEqual(["b"]);
+        });
+
+        it('returns same path if no previous sibling in object', () => {
+            const root = {
+                a: 1,
+                b: 2,
+                c: 3
+            }
+            const path = ["a"];
+            const previousPath = getPrevPath(path, root);
+            expect(previousPath).toEqual(["a"]);
+        });
+
+        it('returns previous sibling in array', () => {
+            const root = [10, 20, 30];
+            const path = [2];
+            const previousPath = getPrevPath(path, root);
+            expect(previousPath).toEqual([1]);
+        });
+
+        it('returns same path if no previous sibling in array', () => {
+            const root = [10, 20, 30];
+            const path = [0];
+            const previousPath = getPrevPath(path, root);
+            expect(previousPath).toEqual([0]);
+        });
+
+        it('returns same path for empty path', () => {
+            const root = {
+                a: 1,
+                b: 2
+            }
+            const path: string[] = [];
+            const previousPath = getPrevPath(path, root);
+            expect(previousPath).toEqual([]);
+        });
+
+        it('returns parent if no previous sibling in object', () => {
+            const root = {
+                a: 1,
+                b: {
+                    b1: 2
+                },
+                c: 3
+            }
+            const path = ["b", "b1"];
+            const previousPath = getPrevPath(path, root);
+            expect(previousPath).toEqual(["b"]);
+        });
+
+        it('returns parent if no previous sibling in array', () => {
+            const root = [
+                10,
+                [20, 30]
+            ]
+            const path = [1, 0];;
+            const previousPath = getPrevPath(path, root);
+            expect(previousPath).toEqual([0]);
+        });
+
+        it('returns topmost previous parent sibling if no prev sibling in any nested level', () => {
+            const root = [
+                10,
+                [
+                    [
+                        [
+                            20
+                        ]
+                    ]
+                ]
+            ]
+            const path = [1, 0, 0, 0];
+            const previousPath = getPrevPath(path, root);
+            expect(previousPath).toEqual([0]);
+        });
+
+    });
 });

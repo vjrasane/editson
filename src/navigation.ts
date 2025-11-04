@@ -56,12 +56,12 @@ const getSiblingPath = (path: Path, root: StructValue, dir: 1 | -1): Path | unde
     return [...parentPath, nextSibling];
 }
 
-const getMaybeSiblingPath = (path: Path, root: StructValue, dir: 1 | -1): Path | undefined => {
+const getRecursiveSiblingPath = (path: Path, root: StructValue, dir: 1 | -1): Path | undefined => {
     if (!path.length) return undefined;
     const nextSibling = getSiblingPath(path, root, dir);
     if (nextSibling) return nextSibling;
 
-    return getMaybeSiblingPath(getParentPath(path), root, dir);
+    return getRecursiveSiblingPath(getParentPath(path), root, dir);
 }
 
 const getDeepestArrayItemPath = (path: Path, root: StructValue): Path => {
@@ -79,7 +79,7 @@ export const getNextPath = (path: Path, root: StructValue): Path => {
     const current = getAtPath(path, root);
     const childKey = getInitialChildKey(current);
     if (childKey != null) nextPath = [...path, childKey];
-    else nextPath = getMaybeSiblingPath(path, root, 1) ?? path;
+    else nextPath = getRecursiveSiblingPath(path, root, 1) ?? path;
     const nextParent = getAtPath(getParentPath(nextPath), root);
     if (!isArrayValue(nextParent)) return nextPath;
     return getDeepestArrayItemPath(nextPath, root);
@@ -87,5 +87,12 @@ export const getNextPath = (path: Path, root: StructValue): Path => {
 
 export const getPrevPath = (path: Path, root: StructValue): Path => {
     if (!path.length) return path;
-    return path
+
+    let prevPath = getSiblingPath(path, root, -1);
+    if (prevPath != null) return prevPath;
+    const parentPath = getParentPath(path);
+    const parent = getAtPath(parentPath, root);
+    if (!parentPath.length) return path;
+    if (isArrayValue(parent)) return getPrevPath(parentPath, root);
+    return parentPath
 }
